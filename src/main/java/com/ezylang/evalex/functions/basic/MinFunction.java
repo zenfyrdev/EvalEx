@@ -15,11 +15,12 @@
 */
 package com.ezylang.evalex.functions.basic;
 
+import com.ezylang.evalex.EvaluationContext;
 import com.ezylang.evalex.Expression;
 import com.ezylang.evalex.data.EvaluationValue;
+import com.ezylang.evalex.data.number.NumberValue;
 import com.ezylang.evalex.functions.FunctionParameter;
 import com.ezylang.evalex.parser.Token;
-import java.math.BigDecimal;
 
 /** Returns the minimum value of all parameters. */
 @FunctionParameter(name = "firstValue")
@@ -27,11 +28,11 @@ import java.math.BigDecimal;
 public class MinFunction extends AbstractMinMaxFunction {
   @Override
   public EvaluationValue evaluate(
-      Expression expression, Token functionToken, EvaluationValue... parameterValues) {
-    BigDecimal min = null;
+      EvaluationContext context, Token functionToken, EvaluationValue... parameterValues) {
+    NumberValue min = null;
     for (EvaluationValue parameter : parameterValues) {
       min = findMinOrMax(min, parameter, true);
     }
-    return expression.convertValue(min);
+    return Expression.convertValue(min, context);
   }
 }

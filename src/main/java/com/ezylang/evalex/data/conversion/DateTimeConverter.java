@@ -40,7 +40,8 @@ public class DateTimeConverter implements ConverterIfc {
     } else if (object instanceof OffsetDateTime) {
       instant = ((OffsetDateTime) object).toInstant();
     } else if (object instanceof LocalDate) {
-      instant = ((LocalDate) object).atStartOfDay().atZone(configuration.getZoneId()).toInstant();
+      instant =
+          ((LocalDate) object).atStartOfDay().atZone(configuration.getZoneId()).toInstant();
     } else if (object instanceof LocalDateTime) {
       instant = ((LocalDateTime) object).atZone(configuration.getZoneId()).toInstant();
     } else if (object instanceof Date) {

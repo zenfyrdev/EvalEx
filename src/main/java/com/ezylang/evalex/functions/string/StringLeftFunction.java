@@ -15,6 +15,7 @@
 */
 package com.ezylang.evalex.functions.string;
 
+import com.ezylang.evalex.EvaluationContext;
 import com.ezylang.evalex.Expression;
 import com.ezylang.evalex.data.EvaluationValue;
 import com.ezylang.evalex.functions.AbstractFunction;
@@ -45,20 +46,20 @@ public class StringLeftFunction extends AbstractFunction {
    * Evaluates the `LEFT` string function by extracting a substring from the left side of the given
    * string.
    *
-   * @param expression the current expression being evaluated
-   * @param functionToken the token representing the function being called
+   * @param context         the current expression being evaluated
+   * @param functionToken   the token representing the function being called
    * @param parameterValues the parameters passed to the function; expects exactly two parameters: a
-   *     string and a numeric value for length
+   *                        string and a numeric value for length
    * @return the substring extracted from the left side of the input string as an {@link
-   *     EvaluationValue}
+   * EvaluationValue}
    */
   @Override
   public EvaluationValue evaluate(
-      Expression expression, Token functionToken, EvaluationValue... parameterValues) {
+      EvaluationContext context, Token functionToken, EvaluationValue... parameterValues) {
     String string = parameterValues[0].getStringValue();
     int length =
         Math.max(0, Math.min(parameterValues[1].getNumberValue().intValue(), string.length()));
     String substr = string.substring(0, length);
-    return expression.convertValue(substr);
+    return Expression.convertValue(substr, context);
   }
 }

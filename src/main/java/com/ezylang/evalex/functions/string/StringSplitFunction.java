@@ -15,6 +15,7 @@
 */
 package com.ezylang.evalex.functions.string;
 
+import com.ezylang.evalex.EvaluationContext;
 import com.ezylang.evalex.EvaluationException;
 import com.ezylang.evalex.Expression;
 import com.ezylang.evalex.data.EvaluationValue;
@@ -43,10 +44,10 @@ public class StringSplitFunction extends AbstractFunction {
 
   @Override
   public EvaluationValue evaluate(
-      Expression expression, Token functionToken, EvaluationValue... parameterValues)
+      EvaluationContext context, Token functionToken, EvaluationValue... parameterValues)
       throws EvaluationException {
     String string = parameterValues[0].getStringValue();
     String separator = parameterValues[1].getStringValue();
-    return expression.convertValue(string.split(Pattern.quote(separator)));
+    return Expression.convertValue(string.split(Pattern.quote(separator)), context);
   }
 }

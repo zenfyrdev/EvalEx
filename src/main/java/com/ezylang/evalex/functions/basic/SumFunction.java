@@ -15,38 +15,36 @@
 */
 package com.ezylang.evalex.functions.basic;
 
+import com.ezylang.evalex.EvaluationContext;
 import com.ezylang.evalex.Expression;
 import com.ezylang.evalex.data.EvaluationValue;
+import com.ezylang.evalex.data.number.NumberUtils;
+import com.ezylang.evalex.data.number.NumberValue;
 import com.ezylang.evalex.functions.AbstractFunction;
 import com.ezylang.evalex.functions.FunctionParameter;
 import com.ezylang.evalex.parser.Token;
-import java.math.BigDecimal;
 
 /** Returns the sum value of all parameters. */
 @FunctionParameter(name = "value", isVarArg = true)
 public class SumFunction extends AbstractFunction {
   @Override
   public EvaluationValue evaluate(
-      Expression expression, Token functionToken, EvaluationValue... parameterValues) {
-    BigDecimal sum = BigDecimal.ZERO;
+      EvaluationContext context, Token functionToken, EvaluationValue... parameterValues) {
+    NumberValue sum = NumberUtils.ZERO;
     for (EvaluationValue parameter : parameterValues) {
-      sum =
-          sum.add(
-              recursiveSum(parameter, expression), expression.getConfiguration().getMathContext());
+      sum = sum.add(recursiveSum(parameter, context));
     }
-    return expression.convertValue(sum);
+    return Expression.convertValue(sum, context);
   }
 
-  private BigDecimal recursiveSum(EvaluationValue parameter, Expression expression) {
-    BigDecimal sum = BigDecimal.ZERO;
+  private NumberValue recursiveSum(EvaluationValue parameter, EvaluationContext context) {
+    NumberValue sum = NumberUtils.ZERO;
     if (parameter.isArrayValue()) {
       for (EvaluationValue element : parameter.getArrayValue()) {
-        sum =
-            sum.add(
-                recursiveSum(element, expression), expression.getConfiguration().getMathContext());
+        sum = sum.add(recursiveSum(element, context));
       }
     } else {
-      sum = sum.add(parameter.getNumberValue(), expression.getConfiguration().getMathContext());
+      sum = sum.add(parameter.getNumberValue());
     }
     return sum;
   }

@@ -21,11 +21,16 @@ import com.ezylang.evalex.parser.Token;
 public class EvaluationException extends BaseException {
 
   public EvaluationException(Token token, String message) {
+    this(token, message, null);
+  }
+
+  public EvaluationException(Token token, String message, Throwable cause) {
     super(
         token.getStartPosition(),
         token.getStartPosition() + token.getValue().length(),
         token.getValue(),
-        message);
+        message,
+        cause);
   }
 
   public static EvaluationException ofUnsupportedDataTypeInOperation(Token token) {

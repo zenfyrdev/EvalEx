@@ -15,6 +15,7 @@
 */
 package com.ezylang.evalex.functions.string;
 
+import com.ezylang.evalex.EvaluationContext;
 import com.ezylang.evalex.EvaluationException;
 import com.ezylang.evalex.Expression;
 import com.ezylang.evalex.data.EvaluationValue;
@@ -32,10 +33,10 @@ import com.ezylang.evalex.parser.Token;
 public class StringMatchesFunction extends AbstractFunction {
   @Override
   public EvaluationValue evaluate(
-      Expression expression, Token functionToken, EvaluationValue... parameterValues)
+      EvaluationContext context, Token functionToken, EvaluationValue... parameterValues)
       throws EvaluationException {
     String string = parameterValues[0].getStringValue();
     String pattern = parameterValues[1].getStringValue();
-    return expression.convertValue(string.matches(pattern));
+    return Expression.convertValue(string.matches(pattern), context);
   }
 }

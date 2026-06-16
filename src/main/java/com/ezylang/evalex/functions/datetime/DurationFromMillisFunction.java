@@ -15,12 +15,13 @@
 */
 package com.ezylang.evalex.functions.datetime;
 
+import com.ezylang.evalex.EvaluationContext;
 import com.ezylang.evalex.Expression;
 import com.ezylang.evalex.data.EvaluationValue;
+import com.ezylang.evalex.data.number.NumberValue;
 import com.ezylang.evalex.functions.AbstractFunction;
 import com.ezylang.evalex.functions.FunctionParameter;
 import com.ezylang.evalex.parser.Token;
-import java.math.BigDecimal;
 import java.time.Duration;
 
 /** Converts the given milliseconds to a DURATION value. */
@@ -28,8 +29,8 @@ import java.time.Duration;
 public class DurationFromMillisFunction extends AbstractFunction {
   @Override
   public EvaluationValue evaluate(
-      Expression expression, Token functionToken, EvaluationValue... parameterValues) {
-    BigDecimal millis = parameterValues[0].getNumberValue();
-    return expression.convertValue(Duration.ofMillis(millis.longValue()));
+      EvaluationContext context, Token functionToken, EvaluationValue... parameterValues) {
+    NumberValue millis = parameterValues[0].getNumberValue();
+    return Expression.convertValue(Duration.ofMillis(millis.longValue()), context);
   }
 }

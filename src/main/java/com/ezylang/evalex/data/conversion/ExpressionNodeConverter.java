@@ -17,17 +17,17 @@ package com.ezylang.evalex.data.conversion;
 
 import com.ezylang.evalex.config.ExpressionConfiguration;
 import com.ezylang.evalex.data.EvaluationValue;
-import com.ezylang.evalex.parser.ASTNode;
+import com.ezylang.evalex.parser.solvables.Solvable;
 
 /** Converter to convert to the EXPRESSION_NODE data type. */
 public class ExpressionNodeConverter implements ConverterIfc {
   @Override
   public EvaluationValue convert(Object object, ExpressionConfiguration configuration) {
-    return EvaluationValue.expressionNodeValue((ASTNode) object);
+    return EvaluationValue.expressionNodeValue((Solvable) object);
   }
 
   @Override
   public boolean canConvert(Object object) {
-    return object instanceof ASTNode;
+    return object instanceof Solvable;
   }
 }

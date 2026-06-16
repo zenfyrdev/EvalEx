@@ -15,12 +15,13 @@
 */
 package com.ezylang.evalex.functions.basic;
 
+import com.ezylang.evalex.EvaluationContext;
 import com.ezylang.evalex.Expression;
 import com.ezylang.evalex.data.EvaluationValue;
+import com.ezylang.evalex.data.number.NumberUtils;
+import com.ezylang.evalex.data.number.NumberValue;
 import com.ezylang.evalex.functions.FunctionParameter;
 import com.ezylang.evalex.parser.Token;
-import java.math.BigDecimal;
-import java.math.MathContext;
 
 /**
  * Returns the average (arithmetic mean) of the numeric arguments, with recursive support for
@@ -33,19 +34,18 @@ import java.math.MathContext;
 public class AverageFunction extends AbstractMinMaxFunction {
   @Override
   public EvaluationValue evaluate(
-      Expression expression, Token functionToken, EvaluationValue... parameterValues) {
-    MathContext mathContext = expression.getConfiguration().getMathContext();
-    BigDecimal average = average(mathContext, parameterValues);
-    return expression.convertValue(average);
+      EvaluationContext context, Token functionToken, EvaluationValue... parameterValues) {
+    NumberValue average = average(parameterValues);
+    return Expression.convertValue(average, context);
   }
 
-  private BigDecimal average(MathContext mathContext, EvaluationValue... parameterValues) {
+  private NumberValue average(EvaluationValue... parameterValues) {
     SumAndCount aux = new SumAndCount();
     for (EvaluationValue parameter : parameterValues) {
       aux = aux.plus(recursiveSumAndCount(parameter));
     }
 
-    return aux.sum.divide(aux.count, mathContext);
+    return aux.sum.divide(aux.count);
   }
 
   private SumAndCount recursiveSumAndCount(EvaluationValue parameter) {
@@ -56,18 +56,18 @@ public class AverageFunction extends AbstractMinMaxFunction {
       }
       return aux;
     }
-    return new SumAndCount(parameter.getNumberValue(), BigDecimal.ONE);
+    return new SumAndCount(parameter.getNumberValue(), NumberUtils.ONE);
   }
 
-  private final class SumAndCount {
-    private final BigDecimal sum;
-    private final BigDecimal count;
+  private static final class SumAndCount {
+    private final NumberValue sum;
+    private final NumberValue count;
 
     private SumAndCount() {
-      this(BigDecimal.ZERO, BigDecimal.ZERO);
+      this(NumberUtils.ZERO, NumberUtils.ZERO);
     }
 
-    private SumAndCount(BigDecimal sum, BigDecimal count) {
+    private SumAndCount(NumberValue sum, NumberValue count) {
       this.sum = sum;
       this.count = count;
     }

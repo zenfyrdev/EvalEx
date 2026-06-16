@@ -15,6 +15,7 @@
 */
 package com.ezylang.evalex.functions.trigonometric;
 
+import com.ezylang.evalex.EvaluationContext;
 import com.ezylang.evalex.Expression;
 import com.ezylang.evalex.data.EvaluationValue;
 import com.ezylang.evalex.functions.AbstractFunction;
@@ -26,10 +27,10 @@ import com.ezylang.evalex.parser.Token;
 public class AcotRFunction extends AbstractFunction {
   @Override
   public EvaluationValue evaluate(
-      Expression expression, Token functionToken, EvaluationValue... parameterValues) {
+      EvaluationContext context, Token functionToken, EvaluationValue... parameterValues) {
 
     /* Formula: acot(x) = (pi / 2) - atan(x) */
-    return expression.convertDoubleValue(
+    return Expression.convertDoubleValue(
         (Math.PI / 2) - Math.atan(parameterValues[0].getNumberValue().doubleValue()));
   }
 }

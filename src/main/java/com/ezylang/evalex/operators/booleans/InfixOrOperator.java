@@ -17,6 +17,7 @@ package com.ezylang.evalex.operators.booleans;
 
 import static com.ezylang.evalex.operators.OperatorIfc.OPERATOR_PRECEDENCE_OR;
 
+import com.ezylang.evalex.EvaluationContext;
 import com.ezylang.evalex.EvaluationException;
 import com.ezylang.evalex.Expression;
 import com.ezylang.evalex.data.EvaluationValue;
@@ -30,10 +31,11 @@ public class InfixOrOperator extends AbstractOperator {
 
   @Override
   public EvaluationValue evaluate(
-      Expression expression, Token operatorToken, EvaluationValue... operands)
+      EvaluationContext context, Token operatorToken, EvaluationValue... operands)
       throws EvaluationException {
-    return expression.convertValue(
-        expression.evaluateSubtree(operands[0].getExpressionNode()).getBooleanValue()
-            || expression.evaluateSubtree(operands[1].getExpressionNode()).getBooleanValue());
+    return Expression.convertValue(
+        operands[0].getExpressionNode().solve(context).getBooleanValue()
+            || operands[1].getExpressionNode().solve(context).getBooleanValue(),
+        context);
   }
 }

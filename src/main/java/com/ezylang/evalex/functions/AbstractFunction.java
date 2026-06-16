@@ -15,12 +15,10 @@
 */
 package com.ezylang.evalex.functions;
 
-import static java.math.BigDecimal.valueOf;
-
 import com.ezylang.evalex.EvaluationException;
 import com.ezylang.evalex.data.EvaluationValue;
+import com.ezylang.evalex.data.number.NumberUtils;
 import com.ezylang.evalex.parser.Token;
-import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -30,7 +28,6 @@ import java.util.List;
  */
 public abstract class AbstractFunction implements FunctionIfc {
 
-  protected static final BigDecimal MINUS_ONE = valueOf(-1);
   private final List<FunctionParameterDefinition> functionParameterDefinitions = new ArrayList<>();
 
   private final boolean hasVarArgs;
@@ -53,14 +50,13 @@ public abstract class AbstractFunction implements FunctionIfc {
       if (parameter.isVarArg()) {
         varArgParameterFound = true;
       }
-      functionParameterDefinitions.add(
-          FunctionParameterDefinition.builder()
-              .name(parameter.name())
-              .isVarArg(parameter.isVarArg())
-              .isLazy(parameter.isLazy())
-              .nonZero(parameter.nonZero())
-              .nonNegative(parameter.nonNegative())
-              .build());
+      functionParameterDefinitions.add(FunctionParameterDefinition.builder()
+          .name(parameter.name())
+          .isVarArg(parameter.isVarArg())
+          .isLazy(parameter.isLazy())
+          .nonZero(parameter.nonZero())
+          .nonNegative(parameter.nonNegative())
+          .build());
     }
 
     hasVarArgs = varArgParameterFound;
@@ -72,7 +68,7 @@ public abstract class AbstractFunction implements FunctionIfc {
 
     for (int i = 0; i < parameterValues.length; i++) {
       FunctionParameterDefinition definition = getParameterDefinitionForParameter(i);
-      if (definition.isNonZero() && parameterValues[i].getNumberValue().equals(BigDecimal.ZERO)) {
+      if (definition.isNonZero() && parameterValues[i].getNumberValue().equals(NumberUtils.ZERO)) {
         throw new EvaluationException(token, "Parameter must not be zero");
       }
       if (definition.isNonNegative() && parameterValues[i].getNumberValue().signum() < 0) {

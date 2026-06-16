@@ -18,7 +18,7 @@ package com.ezylang.evalex.functions.basic;
 import static java.util.Arrays.stream;
 import static java.util.stream.Stream.of;
 
-import com.ezylang.evalex.Expression;
+import com.ezylang.evalex.EvaluationContext;
 import com.ezylang.evalex.data.EvaluationValue;
 import com.ezylang.evalex.functions.AbstractFunction;
 import com.ezylang.evalex.functions.FunctionParameter;
@@ -33,7 +33,7 @@ public class CoalesceFunction extends AbstractFunction {
 
   @Override
   public EvaluationValue evaluate(
-      Expression expression, Token functionToken, EvaluationValue... parameterValues) {
+      EvaluationContext context, Token functionToken, EvaluationValue... parameterValues) {
 
     return stream(parameterValues)
         .flatMap(v -> v.isArrayValue() ? v.getArrayValue().stream() : of(v))

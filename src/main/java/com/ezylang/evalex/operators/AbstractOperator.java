@@ -26,7 +26,8 @@ import lombok.Getter;
  */
 public abstract class AbstractOperator implements OperatorIfc {
 
-  @Getter private final int precedence;
+  @Getter
+  private final int precedence;
 
   private final boolean leftAssociative;
 

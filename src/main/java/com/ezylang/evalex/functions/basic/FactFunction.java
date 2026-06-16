@@ -15,12 +15,14 @@
 */
 package com.ezylang.evalex.functions.basic;
 
+import com.ezylang.evalex.EvaluationContext;
 import com.ezylang.evalex.Expression;
 import com.ezylang.evalex.data.EvaluationValue;
+import com.ezylang.evalex.data.number.NumberUtils;
+import com.ezylang.evalex.data.number.NumberValue;
 import com.ezylang.evalex.functions.AbstractFunction;
 import com.ezylang.evalex.functions.FunctionParameter;
 import com.ezylang.evalex.parser.Token;
-import java.math.BigDecimal;
 
 /** Factorial function, calculates the factorial of a base value. */
 @FunctionParameter(name = "base")
@@ -28,15 +30,12 @@ public class FactFunction extends AbstractFunction {
 
   @Override
   public EvaluationValue evaluate(
-      Expression expression, Token functionToken, EvaluationValue... parameterValues) {
+      EvaluationContext context, Token functionToken, EvaluationValue... parameterValues) {
     int number = parameterValues[0].getNumberValue().intValue();
-    BigDecimal factorial = BigDecimal.ONE;
+    NumberValue factorial = NumberUtils.ONE;
     for (int i = 1; i <= number; i++) {
-      factorial =
-          factorial.multiply(
-              new BigDecimal(i, expression.getConfiguration().getMathContext()),
-              expression.getConfiguration().getMathContext());
+      factorial = factorial.multiply(NumberUtils.of(i));
     }
-    return expression.convertValue(factorial);
+    return Expression.convertValue(factorial, context);
   }
 }

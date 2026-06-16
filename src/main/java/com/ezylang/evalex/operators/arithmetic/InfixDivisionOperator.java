@@ -17,13 +17,14 @@ package com.ezylang.evalex.operators.arithmetic;
 
 import static com.ezylang.evalex.operators.OperatorIfc.OPERATOR_PRECEDENCE_MULTIPLICATIVE;
 
+import com.ezylang.evalex.EvaluationContext;
 import com.ezylang.evalex.EvaluationException;
 import com.ezylang.evalex.Expression;
 import com.ezylang.evalex.data.EvaluationValue;
+import com.ezylang.evalex.data.number.NumberUtils;
 import com.ezylang.evalex.operators.AbstractOperator;
 import com.ezylang.evalex.operators.InfixOperator;
 import com.ezylang.evalex.parser.Token;
-import java.math.BigDecimal;
 
 /** Division of two numbers. */
 @InfixOperator(precedence = OPERATOR_PRECEDENCE_MULTIPLICATIVE)
@@ -31,22 +32,19 @@ public class InfixDivisionOperator extends AbstractOperator {
 
   @Override
   public EvaluationValue evaluate(
-      Expression expression, Token operatorToken, EvaluationValue... operands)
+      EvaluationContext context, Token operatorToken, EvaluationValue... operands)
       throws EvaluationException {
     EvaluationValue leftOperand = operands[0];
     EvaluationValue rightOperand = operands[1];
 
     if (leftOperand.isNumberValue() && rightOperand.isNumberValue()) {
 
-      if (rightOperand.getNumberValue().equals(BigDecimal.ZERO)) {
+      if (rightOperand.getNumberValue().equals(NumberUtils.ZERO)) {
         throw new EvaluationException(operatorToken, "Division by zero");
       }
 
-      return expression.convertValue(
-          leftOperand
-              .getNumberValue()
-              .divide(
-                  rightOperand.getNumberValue(), expression.getConfiguration().getMathContext()));
+      return Expression.convertValue(
+          leftOperand.getNumberValue().divide(rightOperand.getNumberValue()), context);
     } else {
       throw EvaluationException.ofUnsupportedDataTypeInOperation(operatorToken);
     }

@@ -15,6 +15,7 @@
 */
 package com.ezylang.evalex.functions.string;
 
+import com.ezylang.evalex.EvaluationContext;
 import com.ezylang.evalex.Expression;
 import com.ezylang.evalex.config.ExpressionConfiguration;
 import com.ezylang.evalex.data.EvaluationValue;
@@ -47,14 +48,14 @@ import java.util.stream.IntStream;
 public class StringFormatFunction extends AbstractFunction {
   @Override
   public EvaluationValue evaluate(
-      Expression expression, Token functionToken, EvaluationValue... parameterValues) {
+      EvaluationContext context, Token functionToken, EvaluationValue... parameterValues) {
     String format = parameterValues[0].getStringValue();
-    Object[] arguments = getFormatArguments(parameterValues, expression.getConfiguration());
-    return expression.convertValue(
-        String.format(expression.getConfiguration().getLocale(), format, arguments));
+    Object[] arguments = getFormatArguments(parameterValues, context.getConfiguration());
+    return Expression.convertValue(
+        String.format(context.getConfiguration().getLocale(), format, arguments), context);
   }
 
-  private Object[] getFormatArguments(
+  public static Object[] getFormatArguments(
       EvaluationValue[] parameterValues, ExpressionConfiguration configuration) {
     if (parameterValues.length > 1) {
       return convertParametersToObjects(parameterValues, configuration);
@@ -62,24 +63,27 @@ public class StringFormatFunction extends AbstractFunction {
     return new Object[0];
   }
 
-  private Object[] convertParametersToObjects(
+  private static Object[] convertParametersToObjects(
       EvaluationValue[] parameterValues, ExpressionConfiguration configuration) {
     return IntStream.range(1, parameterValues.length)
         .mapToObj(i -> convertParameterToObject(parameterValues[i], configuration))
         .toArray();
   }
 
-  private Object convertParameterToObject(
+  private static Object convertParameterToObject(
       EvaluationValue parameterValue, ExpressionConfiguration configuration) {
     if (parameterValue.isDateTimeValue()) {
       return convertInstantToLocalDateTime(
           parameterValue.getDateTimeValue(), configuration.getZoneId());
+    } else if (parameterValue.isNumberValue()) {
+      var number = parameterValue.getNumberValue();
+      return number.isLong() ? number.longValue() : number.doubleValue();
     } else {
       return parameterValue.getValue();
     }
   }
 
-  private ZonedDateTime convertInstantToLocalDateTime(Instant instant, ZoneId zoneId) {
+  private static ZonedDateTime convertInstantToLocalDateTime(Instant instant, ZoneId zoneId) {
     return instant.atZone(zoneId);
   }
 }

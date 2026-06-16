@@ -1,0 +1,44 @@
+/*
+  Copyright 2012-2026 Udo Klimaschewski
+
+  Licensed under the Apache License, Version 2.0 (the "License");
+  you may not use this file except in compliance with the License.
+  You may obtain a copy of the License at
+
+      http://www.apache.org/licenses/LICENSE-2.0
+
+  Unless required by applicable law or agreed to in writing, software
+  distributed under the License is distributed on an "AS IS" BASIS,
+  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  See the License for the specific language governing permissions and
+  limitations under the License.
+*/
+package com.ezylang.evalex.data.adapter.basic;
+
+import com.ezylang.evalex.EvaluationContext;
+import com.ezylang.evalex.EvaluationException;
+import com.ezylang.evalex.Expression;
+import com.ezylang.evalex.data.EvaluationValue;
+import com.ezylang.evalex.data.adapter.TypeAdapter;
+import com.ezylang.evalex.data.adapter.context.IndexAdapterContext;
+import java.util.List;
+
+public class ListAdapter implements TypeAdapter<List<?>> {
+
+  @Override
+  public EvaluationValue getIndex(
+      IndexAdapterContext<List<?>> context, EvaluationContext evalContext)
+      throws EvaluationException {
+    var _obj = context.getObject();
+    EvaluationValue _index = context.getIndex().solve(evalContext);
+    int i = _index.getNumberValue().intValue();
+
+    if (i < 0 || i >= _obj.size()) {
+      throw new EvaluationException(
+          context.getToken(),
+          String.format("Index %d out of bounds for array of length %d", i, _obj.size()));
+    }
+
+    return Expression.convertValue(_obj.get(i), context.getConfig());
+  }
+}

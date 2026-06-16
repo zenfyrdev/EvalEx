@@ -15,6 +15,7 @@
 */
 package com.ezylang.evalex.functions.datetime;
 
+import com.ezylang.evalex.EvaluationContext;
 import com.ezylang.evalex.EvaluationException;
 import com.ezylang.evalex.Expression;
 import com.ezylang.evalex.config.ExpressionConfiguration;
@@ -47,19 +48,19 @@ import java.time.ZoneId;
 public class DateTimeTodayFunction extends AbstractFunction {
   @Override
   public EvaluationValue evaluate(
-      Expression expression, Token functionToken, EvaluationValue... parameterValues)
+      EvaluationContext context, Token functionToken, EvaluationValue... parameterValues)
       throws EvaluationException {
-    ZoneId zoneId = parseZoneId(expression, functionToken, parameterValues);
+    ZoneId zoneId = parseZoneId(context, functionToken, parameterValues);
     Instant today = LocalDate.now().atStartOfDay(zoneId).toInstant();
-    return expression.convertValue(today);
+    return Expression.convertValue(today, context);
   }
 
   private ZoneId parseZoneId(
-      Expression expression, Token functionToken, EvaluationValue... parameterValues)
+      EvaluationContext context, Token functionToken, EvaluationValue... parameterValues)
       throws EvaluationException {
     if (parameterValues.length > 0 && !parameterValues[0].isNullValue()) {
       return ZoneIdConverter.convert(functionToken, parameterValues[0].getStringValue());
     }
-    return expression.getConfiguration().getZoneId();
+    return context.getConfiguration().getZoneId();
   }
 }

@@ -16,13 +16,13 @@
 package com.ezylang.evalex.functions.basic;
 
 import com.ezylang.evalex.data.EvaluationValue;
+import com.ezylang.evalex.data.number.NumberValue;
 import com.ezylang.evalex.functions.AbstractFunction;
 import com.ezylang.evalex.functions.FunctionParameter;
-import java.math.BigDecimal;
 
 @FunctionParameter(name = "value", isVarArg = true)
 public abstract class AbstractMinMaxFunction extends AbstractFunction {
-  BigDecimal findMinOrMax(BigDecimal current, EvaluationValue parameter, boolean findMin) {
+  NumberValue findMinOrMax(NumberValue current, EvaluationValue parameter, boolean findMin) {
     if (parameter.isArrayValue()) {
       for (EvaluationValue element : parameter.getArrayValue()) {
         current = findMinOrMax(current, element, findMin);
@@ -33,7 +33,7 @@ public abstract class AbstractMinMaxFunction extends AbstractFunction {
     return current;
   }
 
-  BigDecimal compareAndAssign(BigDecimal current, BigDecimal newValue, boolean findMin) {
+  NumberValue compareAndAssign(NumberValue current, NumberValue newValue, boolean findMin) {
     if (current == null
         || (findMin ? newValue.compareTo(current) < 0 : newValue.compareTo(current) > 0)) {
       current = newValue;

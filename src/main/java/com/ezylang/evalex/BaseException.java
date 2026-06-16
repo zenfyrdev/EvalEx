@@ -25,13 +25,25 @@ import lombok.ToString;
 @Getter
 public class BaseException extends Exception {
 
-  @EqualsAndHashCode.Include private final int startPosition;
-  @EqualsAndHashCode.Include private final int endPosition;
-  @EqualsAndHashCode.Include private final String tokenString;
-  @EqualsAndHashCode.Include private final String message;
+  @EqualsAndHashCode.Include
+  private final int startPosition;
+
+  @EqualsAndHashCode.Include
+  private final int endPosition;
+
+  @EqualsAndHashCode.Include
+  private final String tokenString;
+
+  @EqualsAndHashCode.Include
+  private final String message;
 
   public BaseException(int startPosition, int endPosition, String tokenString, String message) {
-    super(message);
+    this(startPosition, endPosition, tokenString, message, null);
+  }
+
+  public BaseException(
+      int startPosition, int endPosition, String tokenString, String message, Throwable cause) {
+    super(message, cause);
     this.startPosition = startPosition;
     this.endPosition = endPosition;
     this.tokenString = tokenString;

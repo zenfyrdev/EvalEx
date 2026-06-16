@@ -15,6 +15,7 @@
 */
 package com.ezylang.evalex.functions.string;
 
+import com.ezylang.evalex.EvaluationContext;
 import com.ezylang.evalex.EvaluationException;
 import com.ezylang.evalex.Expression;
 import com.ezylang.evalex.data.EvaluationValue;
@@ -31,8 +32,8 @@ import com.ezylang.evalex.parser.Token;
 public class StringLengthFunction extends AbstractFunction {
   @Override
   public EvaluationValue evaluate(
-      Expression expression, Token functionToken, EvaluationValue... parameterValues)
+      EvaluationContext context, Token functionToken, EvaluationValue... parameterValues)
       throws EvaluationException {
-    return expression.convertValue(parameterValues[0].getStringValue().length());
+    return Expression.convertValue(parameterValues[0].getStringValue().length(), context);
   }
 }

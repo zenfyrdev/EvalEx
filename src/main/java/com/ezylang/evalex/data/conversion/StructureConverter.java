@@ -17,19 +17,14 @@ package com.ezylang.evalex.data.conversion;
 
 import com.ezylang.evalex.config.ExpressionConfiguration;
 import com.ezylang.evalex.data.EvaluationValue;
-import java.util.HashMap;
+import com.ezylang.evalex.data.util.LazyMapWrapper;
 import java.util.Map;
 
 /** Converter to convert to the STRUCTURE data type. */
 public class StructureConverter implements ConverterIfc {
   @Override
   public EvaluationValue convert(Object object, ExpressionConfiguration configuration) {
-    Map<String, EvaluationValue> structure = new HashMap<>();
-    for (Map.Entry<?, ?> entry : ((Map<?, ?>) object).entrySet()) {
-      String name = entry.getKey().toString();
-      structure.put(name, EvaluationValue.of(entry.getValue(), configuration));
-    }
-    return EvaluationValue.structureValue(structure);
+    return EvaluationValue.structureValue(new LazyMapWrapper((Map<?, ?>) object, configuration));
   }
 
   @Override

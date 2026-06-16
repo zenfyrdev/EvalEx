@@ -15,8 +15,8 @@
 */
 package com.ezylang.evalex.operators;
 
+import com.ezylang.evalex.EvaluationContext;
 import com.ezylang.evalex.EvaluationException;
-import com.ezylang.evalex.Expression;
 import com.ezylang.evalex.config.ExpressionConfiguration;
 import com.ezylang.evalex.data.EvaluationValue;
 import com.ezylang.evalex.parser.Token;
@@ -121,13 +121,14 @@ public interface OperatorIfc {
   /**
    * Performs the operator logic and returns an evaluation result.
    *
-   * @param expression The expression, where this function is executed. Can be used to access the
-   *     expression configuration.
+   * @param context       The expression, where this function is executed. Can be used to access the
+   *                      expression configuration.
    * @param operatorToken The operator token from the parsed expression.
-   * @param operands The operands, one for prefix and postfix operators, two for infix operators.
+   * @param operands      The operands, one for prefix and postfix operators, two for infix operators.
    * @return The evaluation result in form of a {@link EvaluationValue}.
    * @throws EvaluationException In case there were problems during evaluation.
    */
-  EvaluationValue evaluate(Expression expression, Token operatorToken, EvaluationValue... operands)
+  EvaluationValue evaluate(
+      EvaluationContext context, Token operatorToken, EvaluationValue... operands)
       throws EvaluationException;
 }

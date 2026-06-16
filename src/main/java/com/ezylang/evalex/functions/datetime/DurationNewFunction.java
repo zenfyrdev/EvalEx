@@ -15,6 +15,7 @@
 */
 package com.ezylang.evalex.functions.datetime;
 
+import com.ezylang.evalex.EvaluationContext;
 import com.ezylang.evalex.Expression;
 import com.ezylang.evalex.data.EvaluationValue;
 import com.ezylang.evalex.functions.AbstractFunction;
@@ -32,7 +33,7 @@ import java.time.Duration;
 public class DurationNewFunction extends AbstractFunction {
   @Override
   public EvaluationValue evaluate(
-      Expression expression, Token functionToken, EvaluationValue... parameterValues) {
+      EvaluationContext context, Token functionToken, EvaluationValue... parameterValues) {
 
     int parameterLength = parameterValues.length;
 
@@ -43,14 +44,13 @@ public class DurationNewFunction extends AbstractFunction {
     int millis = parameterLength >= 5 ? parameterValues[4].getNumberValue().intValue() : 0;
     int nanos = parameterLength == 6 ? parameterValues[5].getNumberValue().intValue() : 0;
 
-    Duration duration =
-        Duration.ofDays(days)
-            .plusHours(hours)
-            .plusMinutes(minutes)
-            .plusSeconds(seconds)
-            .plusMillis(millis)
-            .plusNanos(nanos);
+    Duration duration = Duration.ofDays(days)
+        .plusHours(hours)
+        .plusMinutes(minutes)
+        .plusSeconds(seconds)
+        .plusMillis(millis)
+        .plusNanos(nanos);
 
-    return expression.convertValue(duration);
+    return Expression.convertValue(duration, context);
   }
 }

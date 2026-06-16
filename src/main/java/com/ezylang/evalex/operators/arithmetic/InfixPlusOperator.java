@@ -17,6 +17,7 @@ package com.ezylang.evalex.operators.arithmetic;
 
 import static com.ezylang.evalex.operators.OperatorIfc.OPERATOR_PRECEDENCE_ADDITIVE;
 
+import com.ezylang.evalex.EvaluationContext;
 import com.ezylang.evalex.Expression;
 import com.ezylang.evalex.data.EvaluationValue;
 import com.ezylang.evalex.operators.AbstractOperator;
@@ -32,28 +33,28 @@ public class InfixPlusOperator extends AbstractOperator {
 
   @Override
   public EvaluationValue evaluate(
-      Expression expression, Token operatorToken, EvaluationValue... operands) {
+      EvaluationContext context, Token operatorToken, EvaluationValue... operands) {
     EvaluationValue leftOperand = operands[0];
     EvaluationValue rightOperand = operands[1];
 
     if (leftOperand.isNumberValue() && rightOperand.isNumberValue()) {
-      return expression.convertValue(
-          leftOperand
-              .getNumberValue()
-              .add(rightOperand.getNumberValue(), expression.getConfiguration().getMathContext()));
+      return Expression.convertValue(
+          leftOperand.getNumberValue().add(rightOperand.getNumberValue()), context);
     } else if (leftOperand.isDateTimeValue() && rightOperand.isDurationValue()) {
-      return expression.convertValue(
-          leftOperand.getDateTimeValue().plus(rightOperand.getDurationValue()));
+      return Expression.convertValue(
+          leftOperand.getDateTimeValue().plus(rightOperand.getDurationValue()), context);
     } else if (leftOperand.isDurationValue() && rightOperand.isDurationValue()) {
-      return expression.convertValue(
-          leftOperand.getDurationValue().plus(rightOperand.getDurationValue()));
+      return Expression.convertValue(
+          leftOperand.getDurationValue().plus(rightOperand.getDurationValue()), context);
     } else if (leftOperand.isDateTimeValue() && rightOperand.isNumberValue()) {
-      return expression.convertValue(
+      return Expression.convertValue(
           leftOperand
               .getDateTimeValue()
-              .plus(Duration.ofMillis(rightOperand.getNumberValue().longValue())));
+              .plus(Duration.ofMillis(rightOperand.getNumberValue().longValue())),
+          context);
     } else {
-      return expression.convertValue(leftOperand.getStringValue() + rightOperand.getStringValue());
+      return Expression.convertValue(
+          leftOperand.getStringValue() + rightOperand.getStringValue(), context);
     }
   }
 }

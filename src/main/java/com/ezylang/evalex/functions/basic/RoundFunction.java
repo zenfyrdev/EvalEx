@@ -15,31 +15,23 @@
 */
 package com.ezylang.evalex.functions.basic;
 
-import com.ezylang.evalex.Expression;
+import com.ezylang.evalex.EvaluationContext;
 import com.ezylang.evalex.data.EvaluationValue;
 import com.ezylang.evalex.functions.AbstractFunction;
 import com.ezylang.evalex.functions.FunctionParameter;
 import com.ezylang.evalex.parser.Token;
 
 /**
- * Rounds the given value to the specified scale, using the {@link java.math.MathContext} of the
- * expression configuration.
+ * Rounds the given value.
  */
 @FunctionParameter(name = "value")
-@FunctionParameter(name = "scale")
 public class RoundFunction extends AbstractFunction {
   @Override
   public EvaluationValue evaluate(
-      Expression expression, Token functionToken, EvaluationValue... parameterValues) {
+      EvaluationContext context, Token functionToken, EvaluationValue... parameterValues) {
 
     EvaluationValue value = parameterValues[0];
-    EvaluationValue precision = parameterValues[1];
 
-    return expression.convertValue(
-        value
-            .getNumberValue()
-            .setScale(
-                precision.getNumberValue().intValue(),
-                expression.getConfiguration().getMathContext().getRoundingMode()));
+    return EvaluationValue.numberValue(value.getNumberValue().round());
   }
 }

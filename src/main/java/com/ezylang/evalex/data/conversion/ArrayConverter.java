@@ -17,9 +17,9 @@ package com.ezylang.evalex.data.conversion;
 
 import com.ezylang.evalex.config.ExpressionConfiguration;
 import com.ezylang.evalex.data.EvaluationValue;
-import java.util.ArrayList;
+import com.ezylang.evalex.data.util.LazyArrayWrapper;
+import com.ezylang.evalex.data.util.LazyListWrapper;
 import java.util.List;
-import java.util.stream.Collectors;
 
 /** Converter to convert to the ARRAY data type. */
 public class ArrayConverter implements ConverterIfc {
@@ -30,7 +30,7 @@ public class ArrayConverter implements ConverterIfc {
     if (object.getClass().isArray()) {
       list = convertArray(object, configuration);
     } else if (object instanceof List) {
-      list = convertList((List<?>) object, configuration);
+      list = new LazyListWrapper((List<?>) object, configuration);
     } else {
       throw illegalArgument(object);
     }
@@ -43,113 +43,34 @@ public class ArrayConverter implements ConverterIfc {
     return object instanceof List || object.getClass().isArray();
   }
 
-  private static List<EvaluationValue> convertList(
-      List<?> object, ExpressionConfiguration configuration) {
-    return object.stream()
-        .map(element -> EvaluationValue.of(element, configuration))
-        .collect(Collectors.toList());
-  }
-
   private List<EvaluationValue> convertArray(Object array, ExpressionConfiguration configuration) {
     if (array instanceof int[]) {
-      return convertIntArray((int[]) array, configuration);
+      return new LazyArrayWrapper(
+          value -> ((int[]) array)[value], ((int[]) array).length, configuration);
     } else if (array instanceof long[]) {
-      return convertLongArray((long[]) array, configuration);
+      return new LazyArrayWrapper(
+          value -> ((long[]) array)[value], ((long[]) array).length, configuration);
     } else if (array instanceof double[]) {
-      return convertDoubleArray((double[]) array, configuration);
+      return new LazyArrayWrapper(
+          value -> ((double[]) array)[value], ((double[]) array).length, configuration);
     } else if (array instanceof float[]) {
-      return convertFloatArray((float[]) array, configuration);
+      return new LazyArrayWrapper(
+          value -> ((float[]) array)[value], ((float[]) array).length, configuration);
     } else if (array instanceof short[]) {
-      return convertShortArray((short[]) array, configuration);
+      return new LazyArrayWrapper(
+          value -> ((short[]) array)[value], ((short[]) array).length, configuration);
     } else if (array instanceof char[]) {
-      return convertCharArray((char[]) array, configuration);
+      return new LazyArrayWrapper(
+          value -> ((char[]) array)[value], ((char[]) array).length, configuration);
     } else if (array instanceof byte[]) {
-      return convertByteArray((byte[]) array, configuration);
+      return new LazyArrayWrapper(
+          value -> ((byte[]) array)[value], ((byte[]) array).length, configuration);
     } else if (array instanceof boolean[]) {
-      return convertBooleanArray((boolean[]) array, configuration);
+      return new LazyArrayWrapper(
+          value -> ((boolean[]) array)[value], ((boolean[]) array).length, configuration);
     } else {
-      return convertObjectArray((Object[]) array, configuration);
+      return new LazyArrayWrapper(
+          value -> ((Object[]) array)[value], ((Object[]) array).length, configuration);
     }
-  }
-
-  private List<EvaluationValue> convertIntArray(
-      int[] array, ExpressionConfiguration configuration) {
-    List<EvaluationValue> list = new ArrayList<>();
-    for (int i : array) {
-      list.add(EvaluationValue.of(i, configuration));
-    }
-    return list;
-  }
-
-  private List<EvaluationValue> convertLongArray(
-      long[] array, ExpressionConfiguration configuration) {
-    List<EvaluationValue> list = new ArrayList<>();
-    for (long l : array) {
-      list.add(EvaluationValue.of(l, configuration));
-    }
-    return list;
-  }
-
-  private List<EvaluationValue> convertDoubleArray(
-      double[] array, ExpressionConfiguration configuration) {
-    List<EvaluationValue> list = new ArrayList<>();
-    for (double d : array) {
-      list.add(EvaluationValue.of(d, configuration));
-    }
-    return list;
-  }
-
-  private List<EvaluationValue> convertFloatArray(
-      float[] array, ExpressionConfiguration configuration) {
-    List<EvaluationValue> list = new ArrayList<>();
-    for (float f : array) {
-      list.add(EvaluationValue.of(f, configuration));
-    }
-    return list;
-  }
-
-  private List<EvaluationValue> convertShortArray(
-      short[] array, ExpressionConfiguration configuration) {
-    List<EvaluationValue> list = new ArrayList<>();
-    for (short s : array) {
-      list.add(EvaluationValue.of(s, configuration));
-    }
-    return list;
-  }
-
-  private List<EvaluationValue> convertCharArray(
-      char[] array, ExpressionConfiguration configuration) {
-    List<EvaluationValue> list = new ArrayList<>();
-    for (char c : array) {
-      list.add(EvaluationValue.of(c, configuration));
-    }
-    return list;
-  }
-
-  private List<EvaluationValue> convertByteArray(
-      byte[] array, ExpressionConfiguration configuration) {
-    List<EvaluationValue> list = new ArrayList<>();
-    for (byte b : array) {
-      list.add(EvaluationValue.of(b, configuration));
-    }
-    return list;
-  }
-
-  private List<EvaluationValue> convertBooleanArray(
-      boolean[] array, ExpressionConfiguration configuration) {
-    List<EvaluationValue> list = new ArrayList<>();
-    for (boolean b : array) {
-      list.add(EvaluationValue.of(b, configuration));
-    }
-    return list;
-  }
-
-  private List<EvaluationValue> convertObjectArray(
-      Object[] array, ExpressionConfiguration configuration) {
-    List<EvaluationValue> list = new ArrayList<>();
-    for (Object o : array) {
-      list.add(EvaluationValue.of(o, configuration));
-    }
-    return list;
   }
 }

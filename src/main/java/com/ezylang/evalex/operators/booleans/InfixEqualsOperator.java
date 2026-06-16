@@ -17,6 +17,7 @@ package com.ezylang.evalex.operators.booleans;
 
 import static com.ezylang.evalex.operators.OperatorIfc.OPERATOR_PRECEDENCE_EQUALITY;
 
+import com.ezylang.evalex.EvaluationContext;
 import com.ezylang.evalex.Expression;
 import com.ezylang.evalex.data.EvaluationValue;
 import com.ezylang.evalex.operators.AbstractOperator;
@@ -29,13 +30,13 @@ public class InfixEqualsOperator extends AbstractOperator {
 
   @Override
   public EvaluationValue evaluate(
-      Expression expression, Token operatorToken, EvaluationValue... operands) {
+      EvaluationContext context, Token operatorToken, EvaluationValue... operands) {
     if (operands[0].isNullValue() && operands[1].isNullValue()) {
       return EvaluationValue.TRUE;
     }
     if (operands[0].getDataType() != operands[1].getDataType()) {
       return EvaluationValue.FALSE;
     }
-    return expression.convertValue(operands[0].compareTo(operands[1]) == 0);
+    return Expression.convertValue(operands[0].compareTo(operands[1]) == 0, context);
   }
 }

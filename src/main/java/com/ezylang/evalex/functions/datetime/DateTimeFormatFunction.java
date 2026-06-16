@@ -15,6 +15,7 @@
 */
 package com.ezylang.evalex.functions.datetime;
 
+import com.ezylang.evalex.EvaluationContext;
 import com.ezylang.evalex.EvaluationException;
 import com.ezylang.evalex.Expression;
 import com.ezylang.evalex.data.EvaluationValue;
@@ -35,23 +36,23 @@ import java.time.format.DateTimeFormatter;
 public class DateTimeFormatFunction extends AbstractFunction {
   @Override
   public EvaluationValue evaluate(
-      Expression expression, Token functionToken, EvaluationValue... parameterValues)
+      EvaluationContext context, Token functionToken, EvaluationValue... parameterValues)
       throws EvaluationException {
 
-    DateTimeFormatter formatter = expression.getConfiguration().getDateTimeFormatters().get(0);
+    DateTimeFormatter formatter =
+        context.getConfiguration().getDateTimeFormatters().get(0);
     if (parameterValues.length > 1) {
-      formatter =
-          DateTimeFormatter.ofPattern(parameterValues[1].getStringValue())
-              .withLocale(expression.getConfiguration().getLocale());
+      formatter = DateTimeFormatter.ofPattern(parameterValues[1].getStringValue())
+          .withLocale(context.getConfiguration().getLocale());
     }
 
-    ZoneId zoneId = expression.getConfiguration().getZoneId();
+    ZoneId zoneId = context.getConfiguration().getZoneId();
     if (parameterValues.length == 3) {
       zoneId = ZoneIdConverter.convert(functionToken, parameterValues[2].getStringValue());
     }
 
-    return expression.convertValue(
-        parameterValues[0].getDateTimeValue().atZone(zoneId).format(formatter));
+    return Expression.convertValue(
+        parameterValues[0].getDateTimeValue().atZone(zoneId).format(formatter), context);
   }
 
   @Override

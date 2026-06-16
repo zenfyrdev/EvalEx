@@ -55,16 +55,15 @@ import java.util.List;
  */
 public class DefaultEvaluationValueConverter implements EvaluationValueConverterIfc {
 
-  static final List<ConverterIfc> converters =
-      Arrays.asList(
-          new NumberConverter(),
-          new StringConverter(),
-          new BooleanConverter(),
-          new DateTimeConverter(),
-          new DurationConverter(),
-          new ExpressionNodeConverter(),
-          new ArrayConverter(),
-          new StructureConverter());
+  static final List<ConverterIfc> converters = Arrays.asList(
+      new NumberConverter(),
+      new StringConverter(),
+      new BooleanConverter(),
+      new DateTimeConverter(),
+      new DurationConverter(),
+      new ExpressionNodeConverter(),
+      new ArrayConverter(),
+      new StructureConverter());
 
   @Override
   public EvaluationValue convertObject(Object object, ExpressionConfiguration configuration) {
@@ -83,11 +82,6 @@ public class DefaultEvaluationValueConverter implements EvaluationValueConverter
       }
     }
 
-    if (configuration.isBinaryAllowed()) {
-      return EvaluationValue.binaryValue(object);
-    }
-
-    throw new IllegalArgumentException(
-        "Unsupported data type '" + object.getClass().getName() + "'");
+    return EvaluationValue.binaryValue(object);
   }
 }

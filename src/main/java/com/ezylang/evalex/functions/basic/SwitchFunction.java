@@ -15,8 +15,8 @@
 */
 package com.ezylang.evalex.functions.basic;
 
+import com.ezylang.evalex.EvaluationContext;
 import com.ezylang.evalex.EvaluationException;
-import com.ezylang.evalex.Expression;
 import com.ezylang.evalex.data.EvaluationValue;
 import com.ezylang.evalex.functions.AbstractFunction;
 import com.ezylang.evalex.functions.FunctionParameter;
@@ -65,7 +65,7 @@ import com.ezylang.evalex.parser.Token;
 public class SwitchFunction extends AbstractFunction {
   @Override
   public EvaluationValue evaluate(
-      Expression expression, Token functionToken, EvaluationValue... parameterValues)
+      EvaluationContext context, Token functionToken, EvaluationValue... parameterValues)
       throws EvaluationException {
 
     EvaluationValue result = EvaluationValue.NULL_VALUE;
@@ -79,7 +79,7 @@ public class SwitchFunction extends AbstractFunction {
     while (index < parameterValues.length) {
       int next = index + 1;
       if (next < parameterValues.length) {
-        EvaluationValue other = evaluateParameter(expression, parameterValues[index]);
+        EvaluationValue other = evaluateParameter(context, parameterValues[index]);
         index += 2;
 
         if (value.isNullValue() && other.isNullValue()
@@ -92,13 +92,11 @@ public class SwitchFunction extends AbstractFunction {
         result = parameterValues[index++];
       }
     }
-    return evaluateParameter(expression, result);
+    return evaluateParameter(context, result);
   }
 
-  private EvaluationValue evaluateParameter(Expression expression, EvaluationValue parameter)
+  private EvaluationValue evaluateParameter(EvaluationContext context, EvaluationValue parameter)
       throws EvaluationException {
-    return parameter.isExpressionNode()
-        ? expression.evaluateSubtree(parameter.getExpressionNode())
-        : parameter;
+    return parameter.isExpressionNode() ? parameter.getExpressionNode().solve(context) : parameter;
   }
 }

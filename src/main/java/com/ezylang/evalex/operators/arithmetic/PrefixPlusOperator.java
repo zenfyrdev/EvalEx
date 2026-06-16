@@ -15,6 +15,7 @@
 */
 package com.ezylang.evalex.operators.arithmetic;
 
+import com.ezylang.evalex.EvaluationContext;
 import com.ezylang.evalex.EvaluationException;
 import com.ezylang.evalex.Expression;
 import com.ezylang.evalex.data.EvaluationValue;
@@ -28,13 +29,12 @@ public class PrefixPlusOperator extends AbstractOperator {
 
   @Override
   public EvaluationValue evaluate(
-      Expression expression, Token operatorToken, EvaluationValue... operands)
+      EvaluationContext context, Token operatorToken, EvaluationValue... operands)
       throws EvaluationException {
     EvaluationValue operator = operands[0];
 
     if (operator.isNumberValue()) {
-      return expression.convertValue(
-          operator.getNumberValue().plus(expression.getConfiguration().getMathContext()));
+      return Expression.convertValue(operator.getNumberValue().plus(), context);
     } else {
       throw EvaluationException.ofUnsupportedDataTypeInOperation(operatorToken);
     }

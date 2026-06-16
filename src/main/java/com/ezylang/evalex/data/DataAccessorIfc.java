@@ -15,10 +15,14 @@
 */
 package com.ezylang.evalex.data;
 
+import com.ezylang.evalex.EvaluationContext;
+import com.ezylang.evalex.EvaluationException;
+import com.ezylang.evalex.parser.Token;
+
 /**
  * A data accessor is responsible for accessing data, e.g. variable and constant values during an
  * expression evaluation. The default implementation for setting and reading local data is the
- * {@link MapBasedDataAccessor}.
+ * {@link DummyDataAccessor}.
  */
 public interface DataAccessorIfc {
 
@@ -28,13 +32,6 @@ public interface DataAccessorIfc {
    * @param variable The variable name, e.g. a variable or constant name.
    * @return The data value, or <code>null</code> if not found.
    */
-  EvaluationValue getData(String variable);
-
-  /**
-   * Sets a data value.
-   *
-   * @param variable The variable name, e.g. a variable or constant name.
-   * @param value The value to set.
-   */
-  void setData(String variable, EvaluationValue value);
+  EvaluationValue getData(String variable, Token token, EvaluationContext context)
+      throws EvaluationException;
 }

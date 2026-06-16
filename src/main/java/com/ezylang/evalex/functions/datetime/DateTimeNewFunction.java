@@ -15,13 +15,14 @@
 */
 package com.ezylang.evalex.functions.datetime;
 
+import com.ezylang.evalex.EvaluationContext;
 import com.ezylang.evalex.EvaluationException;
 import com.ezylang.evalex.Expression;
 import com.ezylang.evalex.data.EvaluationValue;
+import com.ezylang.evalex.data.number.NumberValue;
 import com.ezylang.evalex.functions.AbstractFunction;
 import com.ezylang.evalex.functions.FunctionParameter;
 import com.ezylang.evalex.parser.Token;
-import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
@@ -40,21 +41,20 @@ import java.util.TimeZone;
 public class DateTimeNewFunction extends AbstractFunction {
   @Override
   public EvaluationValue evaluate(
-      Expression expression, Token functionToken, EvaluationValue... parameterValues)
+      EvaluationContext context, Token functionToken, EvaluationValue... parameterValues)
       throws EvaluationException {
 
     int parameterLength = parameterValues.length;
 
     if (parameterLength == 1) {
-      BigDecimal millis = parameterValues[0].getNumberValue();
-      return expression.convertValue(Instant.ofEpochMilli(millis.longValue()));
+      NumberValue millis = parameterValues[0].getNumberValue();
+      return Expression.convertValue(Instant.ofEpochMilli(millis.longValue()), context);
     }
 
-    ZoneId zoneId = expression.getConfiguration().getZoneId();
+    ZoneId zoneId = context.getConfiguration().getZoneId();
     if (parameterValues[parameterLength - 1].isStringValue()) {
-      zoneId =
-          ZoneIdConverter.convert(
-              functionToken, parameterValues[parameterLength - 1].getStringValue());
+      zoneId = ZoneIdConverter.convert(
+          functionToken, parameterValues[parameterLength - 1].getStringValue());
       parameterLength--;
     }
 
@@ -66,10 +66,11 @@ public class DateTimeNewFunction extends AbstractFunction {
     int second = parameterLength >= 6 ? parameterValues[5].getNumberValue().intValue() : 0;
     int nanoOfs = parameterLength == 7 ? parameterValues[6].getNumberValue().intValue() : 0;
 
-    return expression.convertValue(
+    return Expression.convertValue(
         LocalDateTime.of(year, month, day, hour, minute, second, nanoOfs)
             .atZone(zoneId)
-            .toInstant());
+            .toInstant(),
+        context);
   }
 
   @Override

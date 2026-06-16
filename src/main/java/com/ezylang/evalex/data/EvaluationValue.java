@@ -16,16 +16,18 @@
 package com.ezylang.evalex.data;
 
 import com.ezylang.evalex.config.ExpressionConfiguration;
+import com.ezylang.evalex.data.number.NumberUtils;
+import com.ezylang.evalex.data.number.NumberValue;
 import com.ezylang.evalex.parser.ASTNode;
+import com.ezylang.evalex.parser.solvables.Solvable;
 import java.math.BigDecimal;
-import java.math.BigInteger;
-import java.math.MathContext;
 import java.time.DateTimeException;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.regex.Pattern;
 import lombok.Value;
 
 /**
@@ -35,6 +37,9 @@ import lombok.Value;
  */
 @Value
 public class EvaluationValue implements Comparable<EvaluationValue> {
+
+  private static final Pattern NUMBER_PATTERN =
+      Pattern.compile("^[-+]?[0-9]*\\.?[0-9]+([eE][-+]?[0-9]+)?$");
 
   /** A pre-built, immutable, null value. */
   public static final EvaluationValue NULL_VALUE = new EvaluationValue(null, DataType.NULL);
@@ -65,7 +70,7 @@ public class EvaluationValue implements Comparable<EvaluationValue> {
   public enum DataType {
     /** A string of characters, stored as {@link String}. */
     STRING,
-    /** Any number, stored as {@link BigDecimal}. */
+    /** Any number, stored as {@link NumberValue}. */
     NUMBER,
     /** A boolean, stored as {@link Boolean}. */
     BOOLEAN,
@@ -160,8 +165,24 @@ public class EvaluationValue implements Comparable<EvaluationValue> {
    * @param value The BigDecimal value to use.
    * @return the new number value.
    */
-  public static EvaluationValue numberValue(BigDecimal value) {
+  public static EvaluationValue numberValue(NumberValue value) {
     return new EvaluationValue(value, DataType.NUMBER);
+  }
+
+  public static EvaluationValue numberValue(double value) {
+    return new EvaluationValue(NumberUtils.of(value), DataType.NUMBER);
+  }
+
+  public static EvaluationValue numberValue(float value) {
+    return new EvaluationValue(NumberUtils.of(value), DataType.NUMBER);
+  }
+
+  public static EvaluationValue numberValue(int value) {
+    return new EvaluationValue(NumberUtils.of(value), DataType.NUMBER);
+  }
+
+  public static EvaluationValue numberValue(long value) {
+    return new EvaluationValue(NumberUtils.of(value), DataType.NUMBER);
   }
 
   /**
@@ -210,7 +231,7 @@ public class EvaluationValue implements Comparable<EvaluationValue> {
    * @param value The ASTNode value to use.
    * @return the new expression node value.
    */
-  public static EvaluationValue expressionNodeValue(ASTNode value) {
+  public static EvaluationValue expressionNodeValue(Solvable value) {
     return new EvaluationValue(value, DataType.EXPRESSION_NODE);
   }
 
@@ -220,7 +241,7 @@ public class EvaluationValue implements Comparable<EvaluationValue> {
    * @param value The List value to use.
    * @return the new array value.
    */
-  public static EvaluationValue arrayValue(List<?> value) {
+  public static EvaluationValue arrayValue(List<EvaluationValue> value) {
     return new EvaluationValue(value, DataType.ARRAY);
   }
 
@@ -230,7 +251,7 @@ public class EvaluationValue implements Comparable<EvaluationValue> {
    * @param value The Map value to use.
    * @return the new structure value.
    */
-  public static EvaluationValue structureValue(Map<?, ?> value) {
+  public static EvaluationValue structureValue(Map<String, EvaluationValue> value) {
     return new EvaluationValue(value, DataType.STRUCTURE);
   }
 
@@ -335,41 +356,49 @@ public class EvaluationValue implements Comparable<EvaluationValue> {
    * Creates a {@link DataType#NUMBER} value from a {@link String}.
    *
    * @param value The {@link String} value.
-   * @param mathContext The math context to use for creation of the {@link BigDecimal} storage.
    */
-  public static EvaluationValue numberOfString(String value, MathContext mathContext) {
-    if (value.startsWith("0x") || value.startsWith("0X")) {
-      BigInteger hexToInteger = new BigInteger(value.substring(2), 16);
-      return EvaluationValue.numberValue(new BigDecimal(hexToInteger, mathContext));
-    } else {
-      return EvaluationValue.numberValue(new BigDecimal(value, mathContext));
-    }
+  public static EvaluationValue numberOfString(String value) {
+    NumberValue number = NumberUtils.fromString(value);
+    return EvaluationValue.numberValue(number);
   }
 
   /**
-   * Gets a {@link BigDecimal} representation of the value. If possible and needed, a conversion
+   * Gets a {@link NumberValue} representation of the value. If possible and needed, a conversion
    * will be made.
    *
    * <ul>
-   *   <li>Boolean <code>true</code> will return a {@link BigDecimal#ONE}, else {@link
-   *       BigDecimal#ZERO}.
+   *   <li>Boolean <code>true</code> will return a {@link NumberUtils#ONE}, else {@link
+   *       NumberUtils#ZERO}.
    * </ul>
    *
-   * @return The {@link BigDecimal} representation of the value, or {@link BigDecimal#ZERO} if
+   * @return The {@link NumberValue} representation of the value, or {@link NumberUtils#ZERO} if
    *     conversion is not possible.
    */
-  public BigDecimal getNumberValue() {
+  public NumberValue getNumberValue() {
     switch (getDataType()) {
       case NUMBER:
-        return (BigDecimal) value;
+        return (NumberValue) value;
       case BOOLEAN:
-        return (Boolean.TRUE.equals(value) ? BigDecimal.ONE : BigDecimal.ZERO);
+        return (Boolean.TRUE.equals(value) ? NumberUtils.ONE : NumberUtils.ZERO);
       case STRING:
-        return Boolean.parseBoolean((String) value) ? BigDecimal.ONE : BigDecimal.ZERO;
+        var matcher = NUMBER_PATTERN.matcher((String) value);
+
+        if (matcher.matches()) {
+          try {
+            var decimal = new BigDecimal((String) value);
+            if (decimal.stripTrailingZeros().scale() == 0)
+              return NumberUtils.of(decimal.longValue());
+            else return NumberUtils.of(decimal.doubleValue());
+          } catch (NumberFormatException e) {
+            // NOOP
+          }
+        }
+
+        return Boolean.parseBoolean((String) value) ? NumberUtils.ONE : NumberUtils.ZERO;
       case NULL:
         return null;
       default:
-        return BigDecimal.ZERO;
+        return NumberUtils.ZERO;
     }
   }
 
@@ -378,7 +407,7 @@ public class EvaluationValue implements Comparable<EvaluationValue> {
    * made.
    *
    * <ul>
-   *   <li>Number values will be returned as {@link BigDecimal#toPlainString()}.
+   *   <li>Number values will be returned as {@link NumberValue#toString()}.
    *   <li>The {@link Object#toString()} will be used in all other cases.
    * </ul>
    *
@@ -387,7 +416,7 @@ public class EvaluationValue implements Comparable<EvaluationValue> {
   public String getStringValue() {
     switch (getDataType()) {
       case NUMBER:
-        return ((BigDecimal) value).toPlainString();
+        return ((NumberValue) value).toPlainString();
       case NULL:
         return null;
       case UNDEFINED:
@@ -411,7 +440,7 @@ public class EvaluationValue implements Comparable<EvaluationValue> {
   public Boolean getBooleanValue() {
     switch (getDataType()) {
       case NUMBER:
-        return getNumberValue().compareTo(BigDecimal.ZERO) != 0;
+        return getNumberValue().compareTo(NumberUtils.ZERO) != 0;
       case BOOLEAN:
         return (Boolean) value;
       case STRING:
@@ -441,7 +470,7 @@ public class EvaluationValue implements Comparable<EvaluationValue> {
     try {
       switch (getDataType()) {
         case NUMBER:
-          return Instant.ofEpochMilli(((BigDecimal) value).longValue());
+          return Instant.ofEpochMilli(((NumberValue) value).longValue());
         case DATE_TIME:
           return (Instant) value;
         case STRING:
@@ -471,7 +500,7 @@ public class EvaluationValue implements Comparable<EvaluationValue> {
     try {
       switch (getDataType()) {
         case NUMBER:
-          return Duration.ofMillis(((BigDecimal) value).longValue());
+          return Duration.ofMillis(((NumberValue) value).longValue());
         case DURATION:
           return (Duration) value;
         case STRING:
@@ -523,8 +552,8 @@ public class EvaluationValue implements Comparable<EvaluationValue> {
    *
    * @return The expression node, or null for any other data type.
    */
-  public ASTNode getExpressionNode() {
-    return isExpressionNode() ? ((ASTNode) getValue()) : null;
+  public Solvable getExpressionNode() {
+    return isExpressionNode() ? ((Solvable) getValue()) : null;
   }
 
   @Override

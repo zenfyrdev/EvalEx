@@ -17,6 +17,8 @@ package com.ezylang.evalex.data.conversion;
 
 import com.ezylang.evalex.config.ExpressionConfiguration;
 import com.ezylang.evalex.data.EvaluationValue;
+import com.ezylang.evalex.data.number.NumberUtils;
+import com.ezylang.evalex.data.number.NumberValue;
 import java.math.BigDecimal;
 import java.math.BigInteger;
 
@@ -25,29 +27,33 @@ public class NumberConverter implements ConverterIfc {
 
   @Override
   public EvaluationValue convert(Object object, ExpressionConfiguration configuration) {
-    BigDecimal bigDecimal;
+    NumberValue number;
 
-    if (object instanceof BigDecimal) {
-      bigDecimal = (BigDecimal) object;
+    if (object instanceof NumberValue) {
+      number = (NumberValue) object;
+    } else if (object instanceof BigDecimal) {
+      BigDecimal num = (BigDecimal) object;
+      if (num.stripTrailingZeros().scale() == 0) number = NumberUtils.of(num.longValue());
+      else number = NumberUtils.of(num.doubleValue());
     } else if (object instanceof BigInteger) {
-      bigDecimal = new BigDecimal((BigInteger) object, configuration.getMathContext());
+      number = NumberUtils.of(((BigInteger) object).longValue());
     } else if (object instanceof Double) {
-      bigDecimal = new BigDecimal(Double.toString((double) object), configuration.getMathContext());
+      number = NumberUtils.of((Double) object);
     } else if (object instanceof Float) {
-      bigDecimal = BigDecimal.valueOf((float) object);
+      number = NumberUtils.of(((Float) object).doubleValue());
     } else if (object instanceof Integer) {
-      bigDecimal = BigDecimal.valueOf((int) object);
+      number = NumberUtils.of((Integer) object);
     } else if (object instanceof Long) {
-      bigDecimal = BigDecimal.valueOf((long) object);
+      number = NumberUtils.of((Long) object);
     } else if (object instanceof Short) {
-      bigDecimal = BigDecimal.valueOf((short) object);
+      number = NumberUtils.of(((Short) object).longValue());
     } else if (object instanceof Byte) {
-      bigDecimal = BigDecimal.valueOf((byte) object);
+      number = NumberUtils.of(((Byte) object).longValue());
     } else {
       throw illegalArgument(object);
     }
 
-    return EvaluationValue.numberValue(bigDecimal);
+    return EvaluationValue.numberValue(number);
   }
 
   @Override
@@ -59,6 +65,7 @@ public class NumberConverter implements ConverterIfc {
         || object instanceof Integer
         || object instanceof Long
         || object instanceof Short
-        || object instanceof Byte);
+        || object instanceof Byte
+        || object instanceof NumberValue);
   }
 }

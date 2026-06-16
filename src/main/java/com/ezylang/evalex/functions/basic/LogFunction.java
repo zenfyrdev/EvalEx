@@ -15,6 +15,7 @@
 */
 package com.ezylang.evalex.functions.basic;
 
+import com.ezylang.evalex.EvaluationContext;
 import com.ezylang.evalex.Expression;
 import com.ezylang.evalex.data.EvaluationValue;
 import com.ezylang.evalex.functions.AbstractFunction;
@@ -26,10 +27,10 @@ import com.ezylang.evalex.parser.Token;
 public class LogFunction extends AbstractFunction {
   @Override
   public EvaluationValue evaluate(
-      Expression expression, Token functionToken, EvaluationValue... parameterValues) {
+      EvaluationContext context, Token functionToken, EvaluationValue... parameterValues) {
 
     double d = parameterValues[0].getNumberValue().doubleValue();
 
-    return expression.convertDoubleValue(Math.log(d));
+    return Expression.convertDoubleValue(Math.log(d));
   }
 }

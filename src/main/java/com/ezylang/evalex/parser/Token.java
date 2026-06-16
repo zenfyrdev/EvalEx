@@ -58,9 +58,13 @@ public class Token {
 
   TokenType type;
 
-  @EqualsAndHashCode.Exclude @ToString.Exclude FunctionIfc functionDefinition;
+  @EqualsAndHashCode.Exclude
+  @ToString.Exclude
+  FunctionIfc functionDefinition;
 
-  @EqualsAndHashCode.Exclude @ToString.Exclude OperatorIfc operatorDefinition;
+  @EqualsAndHashCode.Exclude
+  @ToString.Exclude
+  OperatorIfc operatorDefinition;
 
   public Token(int startPosition, String value, TokenType type) {
     this(startPosition, value, type, null, null);

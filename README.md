@@ -1,3 +1,25 @@
+
+This is a fork of EvalEx with a lot of breaking and personal changes for the [Commander](https://github.com/constellation-mc/commander) mod.
+
+Please check out the original repo on [GitHub](https://github.com/ezylang/EvalEx).
+
+A short list of changes over upstream:
+
+- Structure function calls like `math.random()` are possible.
+- Expressions are inlined into a single 'solvable' interface.
+- Type adapters for object property, function and index calls. (`obj.prop`, `obj.func(1, 2)`, `obj[1]`)
+- Lists and Maps now use adapters instead of hardcoding.
+- Uses `NumberValue` which is either a `double` or a `long` instead of `BigDecimal`.
+- Attempts string to number conversion.
+- Immutable configurations, dictionaries, constants, contexts.
+- Lazy array, list and map wrappers instead of upfront conversion.
+- & more.
+
+Please use the upstream version as this one is unsupported for any other use-case! 
+If anyone wants to use this still, please make a fork, as breaking changes are expected.
+
+Original readme:
+
 EvalEx - Java Expression Evaluator
 ==========
 

@@ -15,6 +15,7 @@
 */
 package com.ezylang.evalex.functions.string;
 
+import com.ezylang.evalex.EvaluationContext;
 import com.ezylang.evalex.EvaluationException;
 import com.ezylang.evalex.Expression;
 import com.ezylang.evalex.data.EvaluationValue;
@@ -45,7 +46,7 @@ public class StringSubstringFunction extends AbstractFunction {
 
   @Override
   public EvaluationValue evaluate(
-      Expression expression, Token functionToken, EvaluationValue... parameterValues)
+      EvaluationContext context, Token functionToken, EvaluationValue... parameterValues)
       throws EvaluationException {
     String string = parameterValues[0].getStringValue();
     int start = parameterValues[1].getNumberValue().intValue();
@@ -58,6 +59,6 @@ public class StringSubstringFunction extends AbstractFunction {
     } else {
       result = string.substring(start);
     }
-    return expression.convertValue(result);
+    return Expression.convertValue(result, context);
   }
 }

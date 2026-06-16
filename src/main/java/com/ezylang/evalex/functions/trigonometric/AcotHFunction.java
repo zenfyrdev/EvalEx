@@ -15,6 +15,7 @@
 */
 package com.ezylang.evalex.functions.trigonometric;
 
+import com.ezylang.evalex.EvaluationContext;
 import com.ezylang.evalex.Expression;
 import com.ezylang.evalex.data.EvaluationValue;
 import com.ezylang.evalex.functions.AbstractFunction;
@@ -26,10 +27,10 @@ import com.ezylang.evalex.parser.Token;
 public class AcotHFunction extends AbstractFunction {
   @Override
   public EvaluationValue evaluate(
-      Expression expression, Token functionToken, EvaluationValue... parameterValues) {
+      EvaluationContext context, Token functionToken, EvaluationValue... parameterValues) {
 
     /* Formula: acoth(x) = log((x + 1) / (x - 1)) * 0.5 */
     double value = parameterValues[0].getNumberValue().doubleValue();
-    return expression.convertDoubleValue(Math.log((value + 1) / (value - 1)) * 0.5);
+    return Expression.convertDoubleValue(Math.log((value + 1) / (value - 1)) * 0.5);
   }
 }
