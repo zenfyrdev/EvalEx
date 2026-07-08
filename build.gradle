@@ -13,7 +13,7 @@ plugins {
 def local = !System.getenv().containsKey("GITHUB_RUN_NUMBER")
 
 group = 'dev.zenfyr'
-version = "${project.version}-${local ? 'local' : "build.${System.getenv("GITHUB_RUN_NUMBER")}"}"
+version = project.version
 description = 'EvalEx'
 java.sourceCompatibility = JavaVersion.VERSION_11
 
@@ -66,6 +66,11 @@ spotless {
     }
 }
 
+def s3Endpoint = project.findProperty("s3AccessKeyId") ?: System.getenv("S3_ENDPOINT")
+if (s3Endpoint) {
+    System.setProperty("org.gradle.s3.endpoint", s3Endpoint)
+}
+
 publishing {
     publications {
         maven(MavenPublication) {
@@ -74,14 +79,15 @@ publishing {
         }
     }
 
-    if (!local) {
+    if (s3Endpoint) {
         repositories {
             maven {
-                name = "GitHubPackages"
-                url = "https://maven.pkg.github.com/zenfyrdev/EvalEx"
-                credentials {
-                    username = System.getenv("GITHUB_ACTOR")
-                    password = System.getenv("GITHUB_TOKEN")
+                name = "MavenS3"
+                url = "s3://maven"
+
+                credentials(AwsCredentials) {
+                    accessKey = project.findProperty("s3AccessKeyId") ?: System.getenv("S3_ACCESS_KEY_ID")
+                    secretKey = project.findProperty("s3SecretAccessKey") ?: System.getenv("S3_SECRET_ACCESS_KEY")
                 }
             }
         }
